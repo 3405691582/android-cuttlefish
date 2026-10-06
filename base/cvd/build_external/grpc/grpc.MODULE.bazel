@@ -5,6 +5,9 @@ git_override(
     patches = [
         "@//build_external/grpc:bazel9.patch",
         "@//build_external/grpc:absl_mutex_lock.patch",
+        # sizeof(sockaddr_storage) is 256 on OpenBSD; the event engine assumed
+        # it never exceeds ResolvedAddress::MAX_SIZE_BYTES (128).
+        "@//build_external/grpc:sockaddr_storage.patch",
     ],
     remote = "https://github.com/grpc/grpc.git",
 )
