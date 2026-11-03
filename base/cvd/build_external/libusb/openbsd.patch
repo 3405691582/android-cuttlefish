@@ -1,0 +1,29 @@
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -143,6 +143,7 @@
+         "//conditions:default": _GCC_ATTR_CHECKS,
+     }) + select({
+         "@platforms//os:macos": _POSIX_ONLY + _DARWIN_ONLY,
++        "@platforms//os:openbsd": _POSIX_ONLY,
+         "@platforms//os:windows": _WINDOWS_ONLY,
+         "//conditions:default": _POSIX_ONLY + _LINUX_ONLY,
+     }),
+@@ -218,6 +219,10 @@
+     "libusb/os/darwin_usb.h",
+ ]
+ 
++_OPENBSD_SRCS = _POSIX_BACKEND_SRCS + [
++    "libusb/os/openbsd_usb.c",
++]
++
+ _WINDOWS_SRCS = [
+     "libusb/os/events_windows.c",
+     "libusb/os/events_windows.h",
+@@ -244,6 +249,7 @@
+     name = "usb",
+     srcs = _COMMON_SRCS + select({
+         "@platforms//os:macos": _MACOS_SRCS,
++        "@platforms//os:openbsd": _OPENBSD_SRCS,
+         "@platforms//os:windows": _WINDOWS_SRCS,
+         "//conditions:default": _LINUX_SRCS,
+     }),
