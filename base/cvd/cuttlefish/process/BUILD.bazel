@@ -67,6 +67,33 @@ cf_cc_library(
 )
 
 cf_cc_library(
+    name = "parent_death_helper",
+    srcs = [
+        "parent_death_helper.cc",
+        "parent_death_watch.h",
+    ] + select({
+        "@platforms//os:macos": ["parent_death_watch_kqueue.cc"],
+        "@platforms//os:openbsd": ["parent_death_watch_kqueue.cc"],
+        "//conditions:default": ["parent_death_watch_pidfd.cc"],
+    }),
+    hdrs = ["parent_death_helper.h"],
+    deps = [
+        "//cuttlefish/posix:strerror",
+        "//cuttlefish/result",
+    ],
+)
+
+cf_cc_test(
+    name = "parent_death_helper_test",
+    srcs = ["parent_death_helper_test.cc"],
+    deps = [
+        "//cuttlefish/common/libs/fs",
+        "//cuttlefish/process:parent_death_helper",
+        "//cuttlefish/result",
+    ],
+)
+
+cf_cc_library(
     name = "proc_file_utils",
     srcs = ["proc_file_utils.cc"] + select({
         "@platforms//os:macos": [
