@@ -16,6 +16,7 @@ cf_cc_library(
         "//cuttlefish/common/libs/utils:contains",
         "//cuttlefish/common/libs/utils:files",
         "//cuttlefish/posix:temp_failure_retry",
+        "//cuttlefish/process:parent_death_helper",
         "//cuttlefish/process:subprocess",
         "//cuttlefish/process:subprocess_options",
         "//cuttlefish/result",
@@ -88,7 +89,10 @@ cf_cc_test(
     srcs = ["parent_death_helper_test.cc"],
     deps = [
         "//cuttlefish/common/libs/fs",
+        "//cuttlefish/process:command",
         "//cuttlefish/process:parent_death_helper",
+        "//cuttlefish/process:subprocess",
+        "//cuttlefish/process:subprocess_options",
         "//cuttlefish/result",
     ],
 )
@@ -147,6 +151,7 @@ cf_cc_library(
     deps = [
         "//cuttlefish/posix:strerror",
         "//cuttlefish/posix:temp_failure_retry",
+        "//cuttlefish/process:parent_death_helper",
         "//cuttlefish/result:expect",
         "//cuttlefish/result:result_type",
         "@abseil-cpp//absl/log",

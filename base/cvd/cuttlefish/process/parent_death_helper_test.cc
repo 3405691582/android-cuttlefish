@@ -22,12 +22,16 @@
 #include <unistd.h>
 
 #include <string>
+#include <utility>
 
 #include "gtest/gtest.h"
 
 #include "cuttlefish/common/libs/fs/fd.h"
 #include "cuttlefish/common/libs/fs/shared_fd.h"
+#include "cuttlefish/process/command.h"
 #include "cuttlefish/process/parent_death_helper.h"
+#include "cuttlefish/process/subprocess.h"
+#include "cuttlefish/process/subprocess_options.h"
 #include "cuttlefish/result/result.h"
 
 namespace cuttlefish {
@@ -87,6 +91,15 @@ class ParentDeathHelperTest : public ::testing::Test {
     });
   }
 
+  Subprocess SpawnReporterWithCommand(SubprocessOptions options) {
+    setenv("CUTTLEFISH_PARENT_DEATH_HELPER", "1", 1);
+    Command cmd("sh");
+    cmd.AddParameter("-c");
+    cmd.AddParameter(kReporter);
+    cmd.RedirectStdIO(Command::StdIoChannel::kStdOut, write_end_);
+    return cmd.Start(std::move(options));
+  }
+
   // What the shell wrote before the pipe closed or `timeout_ms` passed.
   std::string ReadReport(int timeout_ms) {
     std::string report;
@@ -141,6 +154,30 @@ TEST_F(ParentDeathHelperTest, UnregisteredChildOutlivesSpawner) {
   ASSERT_EQ(waitpid(intermediate, nullptr, 0), intermediate);
   EXPECT_EQ(ReadReport(1500), "");
   // Clean up the deliberately orphaned shell and its sleep.
+  system("pkill -HUP -f 'echo HUP; exit 0' >/dev/null 2>&1");
+}
+
+TEST_F(ParentDeathHelperTest, CommandRegistersChild) {
+  pid_t intermediate = Intermediate([this] {
+    SpawnReporterWithCommand(SubprocessOptions().Verbose(false));
+    pause();
+  });
+  usleep(300 * 1000);
+  ASSERT_EQ(kill(intermediate, SIGKILL), 0);
+  ASSERT_EQ(waitpid(intermediate, nullptr, 0), intermediate);
+  EXPECT_EQ(ReadReport(5000), "HUP\n");
+}
+
+TEST_F(ParentDeathHelperTest, CommandHonorsExitWithParent) {
+  pid_t intermediate = Intermediate([this] {
+    SpawnReporterWithCommand(
+        SubprocessOptions().Verbose(false).ExitWithParent(false));
+    pause();
+  });
+  usleep(300 * 1000);
+  ASSERT_EQ(kill(intermediate, SIGKILL), 0);
+  ASSERT_EQ(waitpid(intermediate, nullptr, 0), intermediate);
+  EXPECT_EQ(ReadReport(1500), "");
   system("pkill -HUP -f 'echo HUP; exit 0' >/dev/null 2>&1");
 }
 
