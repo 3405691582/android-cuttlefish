@@ -1,4 +1,6 @@
 single_version_override(
     module_name = "libuuid",
+    patch_strip = 1,
+    patches = ["@//build_external/libuuid:openbsd.patch"],
     version = "2.42.4",
 )

@@ -1,0 +1,10 @@
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -42,6 +42,7 @@
+         "_GNU_SOURCE",
+     ],
+     "@platforms//os:macos": ["_DARWIN_C_SOURCE"],
++    "@platforms//os:openbsd": ["HAVE_REALLOCARRAY"],
+     "//conditions:default": [],
+ })
+ 
